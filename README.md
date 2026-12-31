@@ -17,4 +17,20 @@ From the repository root, run `go run .`. On macOS with a Homebrew install, you 
 
 On Linux, the game prefers native Wayland in a Wayland session and falls back to X11 if SDL cannot initialize Wayland. SDL chooses the video driver on other sessions and platforms. To select a specific Linux backend, set `SDL_VIDEO_DRIVER` to `wayland` or `x11` before launching.
 
-Edit `config.json` to select a grid from `grids/`. The grid file specifies the cell size (`pixelSize`) and the number of generations per second (`refreshRate`).
+## Pick a pattern
+
+Pass a grid JSON directly from the repository root.
+
+```sh
+go run . grids/60x40/gosper_glider_gun.json
+```
+
+You can also pass a config JSON with a `gridFile` entry. Relative `gridFile` paths are resolved from the config file's directory. With no argument, the game uses `config.json`. A grid JSON specifies the starting cells (`grid`), cell size (`pixelSize`), and generations per second (`refreshRate`).
+
+| Pattern | What to watch for |
+| --- | --- |
+| [Gosper glider gun](grids/60x40/gosper_glider_gun.json) | A glider launches every 30 generations. A fishhook eater absorbs each glider before it wraps around. [Glider gun](https://conwaylife.com/wiki/Gosper_glider_gun), [fishhook eater](https://conwaylife.com/wiki/Eater_1) |
+| [Oscillator gallery](grids/60x40/oscillator_gallery.json) | A pulsar, a pentadecathlon, a toad, a beacon, and a blinker cycle at different rates. |
+| [Spaceship fleet](grids/60x40/spaceship_fleet.json) | Five ships travel in formation and wrap around the board together. |
+| [R-pentomino](grids/60x40/r_pentomino.json) | Five starting cells grow into a sprawling, changing pattern. |
+| [Die Hard](grids/60x40/die_hard.json) | Seven starting cells spread across the board, then vanish completely at generation 130. [Die Hard](https://mail.conwaylife.com/wiki/Diehard) |

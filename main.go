@@ -2,9 +2,11 @@ package main
 
 import (
 	"encoding/json"
-	"io"
+	"flag"
+	"fmt"
 	"log"
 	"os"
+	"path/filepath"
 
 	"github.com/DarthXibalba/Conways-Game-of-Life/game"
 )
@@ -22,58 +24,68 @@ type GridConfig struct {
 }
 
 func ReadConfig(filePath string) (Config, GridConfig, error) {
-	var cfg Config
-	var gridConfig GridConfig
-	file, err := os.Open(filePath)
-	if err != nil {
-		return cfg, gridConfig, err
+	var input struct {
+		Config
+		GridConfig
 	}
-	defer file.Close()
-
-	bytes, err := io.ReadAll(file)
-	if err != nil {
-		return cfg, gridConfig, err
+	if err := readJSON(filePath, &input); err != nil {
+		return Config{}, GridConfig{}, err
 	}
 
-	err = json.Unmarshal(bytes, &cfg)
-	if err != nil {
-		return cfg, gridConfig, err
+	gridPath := input.GridFile
+	if gridPath == "" {
+		if input.Grid == nil {
+			return input.Config, GridConfig{}, fmt.Errorf("%q must contain a grid or gridFile", filePath)
+		}
+		return input.Config, input.GridConfig, nil
 	}
-
-	// Populate grid by reading the specified grid file
-	gridConfig, err = ReadGridConfig(cfg.GridFile)
-	return cfg, gridConfig, err
+	if !filepath.IsAbs(gridPath) {
+		gridPath = filepath.Join(filepath.Dir(filePath), gridPath)
+	}
+	gridConfig, err := ReadGridConfig(gridPath)
+	return input.Config, gridConfig, err
 }
 
 func ReadGridConfig(filePath string) (GridConfig, error) {
 	var gridConfig GridConfig
-	file, err := os.Open(filePath)
-	if err != nil {
-		return gridConfig, err
-	}
-	defer file.Close()
+	err := readJSON(filePath, &gridConfig)
+	return gridConfig, err
+}
 
-	bytes, err := io.ReadAll(file)
+func readJSON(filePath string, target any) error {
+	data, err := os.ReadFile(filePath)
 	if err != nil {
-		return gridConfig, err
+		return err
 	}
-
-	err = json.Unmarshal(bytes, &gridConfig)
-	if err != nil {
-		return gridConfig, err
+	if err := json.Unmarshal(data, target); err != nil {
+		return fmt.Errorf("parse %q: %w", filePath, err)
 	}
-	return gridConfig, nil
+	return nil
 }
 
 func main() {
-	_, gridConfig, err := ReadConfig(ConfigFilePath)
+	flag.Usage = func() {
+		fmt.Fprintf(flag.CommandLine.Output(), "Usage\n  %s [grid-or-config.json]\n\nWith no argument, the game reads %s.\n", filepath.Base(os.Args[0]), ConfigFilePath)
+	}
+	flag.Parse()
+	if flag.NArg() > 1 {
+		flag.Usage()
+		os.Exit(2)
+	}
+
+	filePath := ConfigFilePath
+	if flag.NArg() == 1 {
+		filePath = flag.Arg(0)
+	}
+
+	_, gridConfig, err := ReadConfig(filePath)
 	if err != nil {
 		log.Fatal(err)
 	}
 
 	thisGame, err := game.NewGame(gridConfig.Grid, gridConfig.RefreshRate)
 	if err != nil {
-		log.Fatal(err)
+		log.Fatalf("invalid grid in %q: %v", filePath, err)
 	}
 
 	if err := thisGame.Run(gridConfig.PixelSize); err != nil {

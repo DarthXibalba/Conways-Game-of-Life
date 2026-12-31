@@ -2,13 +2,11 @@ package main
 
 import (
 	"encoding/json"
-	"fmt"
 	"io"
 	"log"
 	"os"
 
 	"github.com/DarthXibalba/Conways-Game-of-Life/game"
-	"github.com/hajimehoshi/ebiten/v2"
 )
 
 const ConfigFilePath = "config.json"
@@ -78,13 +76,7 @@ func main() {
 		log.Fatal(err)
 	}
 
-	// Window size: Each grid cell is displayed as a nxn pixel square (100 cells * n pixels each)
-	fmt.Println("Screen Width:", thisGame.Width())
-	fmt.Println("Screen Height:", thisGame.Height())
-	ebiten.SetWindowSize(thisGame.Width()*gridConfig.PixelSize, thisGame.Height()*gridConfig.PixelSize)
-	ebiten.SetWindowTitle("Conway's Game of Life")
-
-	if err := ebiten.RunGame(thisGame); err != nil {
+	if err := thisGame.Run(gridConfig.PixelSize); err != nil {
 		log.Fatal(err)
 	}
 }

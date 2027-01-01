@@ -3,7 +3,7 @@
 Run a preset from the repository root.
 
 ```sh
-go run . grid/boolean-logic-gates/xor.json
+go run . grids/boolean-logic-gates/xor.json
 ```
 
 Each preset runs its full truth table. In two-input grids, input A selects the row and input B selects the column. The NOT and buffer grids show input 0 on the left and input 1 on the right.

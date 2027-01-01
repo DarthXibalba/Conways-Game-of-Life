@@ -15,6 +15,8 @@ Install Go 1.26.5 or later and the SDL3 3.4 runtime for your platform. The deskt
 
 From the repository root, run `go run .`. On macOS with a Homebrew install, you can use `DYLD_LIBRARY_PATH="$(brew --prefix sdl3)/lib" go run .`. To run with `SDL3.dll` beside the executable on Windows, build first with `go build -o conway.exe .`, then run `./conway.exe` from the repository root.
 
+Press `q` or `Esc` in the game window to quit.
+
 On Linux, the game prefers native Wayland in a Wayland session and falls back to X11 if SDL cannot initialize Wayland. SDL chooses the video driver on other sessions and platforms. To select a specific Linux backend, set `SDL_VIDEO_DRIVER` to `wayland` or `x11` before launching.
 
 ## Pick a pattern

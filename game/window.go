@@ -11,7 +11,7 @@ import (
 	"github.com/Zyko0/go-sdl3/sdl"
 )
 
-// Run opens the game window and runs the simulation until the window closes.
+// Run opens the game window and runs the simulation until the player exits.
 // It must be called from main because SDL processes window events on the main thread.
 func (g *Game) Run(pixelSize int) error {
 	if pixelSize <= 0 || pixelSize > math.MaxInt32/g.Width() || pixelSize > math.MaxInt32/g.Height() {
@@ -63,6 +63,11 @@ func (g *Game) Run(pixelSize int) error {
 			switch event.Type {
 			case sdl.EVENT_QUIT, sdl.EVENT_WINDOW_CLOSE_REQUESTED:
 				return nil
+			case sdl.EVENT_KEY_DOWN:
+				key := event.KeyboardEvent().Key
+				if key == sdl.K_Q || key == sdl.K_ESCAPE {
+					return nil
+				}
 			case sdl.EVENT_WINDOW_EXPOSED, sdl.EVENT_WINDOW_PIXEL_SIZE_CHANGED:
 				redraw = true
 			}
